@@ -1,5 +1,5 @@
 # Amazon A+ Content Mobile Simulator & Spec Linter (`v1.0.0`)
-
+![Amazon A+ Content Mobile Simulator & Spec Linter](assets/og-preview-1200x630.jpg)
 **Live Tool:** [https://velvetjourneys.github.io/amazon-aplus-simulator/](https://velvetjourneys.github.io/amazon-aplus-simulator/)  
 **1-Click Demo:** [https://velvetjourneys.github.io/amazon-aplus-simulator/?demo=aplus](https://velvetjourneys.github.io/amazon-aplus-simulator/?demo=aplus)
 
