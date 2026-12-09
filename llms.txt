@@ -1,0 +1,22 @@
+# Amazon A+ Content Mobile Simulator & Spec Linter
+
+> Free, 100% browser-local simulator and compliance linter for Amazon KDP A+ Content and Brand Registry EBC / Premium A+ visual modules.
+
+## Canonical URLs
+- Live App: https://velvetjourneys.github.io/amazon-aplus-simulator/
+- 1-Click Demo: https://velvetjourneys.github.io/amazon-aplus-simulator/?demo=aplus
+- Source Code (MIT): https://github.com/VelvetJourneys/amazon-aplus-simulator
+- Sister Tool (Print PDF & EPUB 3 / EU EAA / W3C TDMRep): https://velvetjourneys.github.io/kdp-preflight-inspector/
+
+## Capabilities
+- Mobile (iPhone 375px) vs Desktop (970px Standard A+ / 1464px Premium A+) live preview with exact downscale ratio readout.
+- Automatic slot detection for 970x600, 970x300, 300x300, 600x180, 300x400, 150x300, 1464x600, and 600x450 modules.
+- Client-side binary CMYK JPEG detection (SOF0/SOF2 marker scan), file format validation (JPG/PNG), and 2 MB weight checks.
+- Real-time 100-character Amazon image alt-text (Image Keywords) compliance linter catching pricing, superlatives (#1, bestseller, guaranteed), time-sensitive terms, Amazon trademark terms, and keyword stuffing.
+- 1-click upload manifest copy and 2x retina Mobile Proof PNG export.
+
+## Author & Studio Services
+- Built by Abduraman Umerov (Velvet Studio)
+- Studio Showcase: https://destinations.velvetjourneys.online/work-with-me/
+- Studio Dossier PDF: https://destinations.velvetjourneys.online/assets/docs/Velvet-Studio-Dossier-2026.pdf
+- 48h A+ & Print Pilot: https://contra.com/abduraman_umerov/services?r=abduraman_umerov

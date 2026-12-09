@@ -1,0 +1,2264 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Amazon A+ Content Mobile Simulator &amp; Spec Linter — Free Browser-Local QA</title>
+  <meta name="description" content="Free 100% browser-local Amazon KDP A+ Content and Brand Registry EBC simulator. Preview 970x600, 970x300, 300x300, and 1464x600 modules on iPhone 375px vs Desktop, detect CMYK JPEGs, and lint 100-character alt-text compliance.">
+  <link rel="canonical" href="https://velvetjourneys.github.io/amazon-aplus-simulator/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Amazon A+ Content Mobile Simulator &amp; Spec Linter">
+  <meta property="og:description" content="Preview KDP &amp; Brand Registry A+ modules on iPhone 375px vs Desktop, catch CMYK JPEGs, and lint 100-char alt-text before uploading. 100% local, zero uploads.">
+  <meta property="og:url" content="https://velvetjourneys.github.io/amazon-aplus-simulator/">
+  <meta property="og:image" content="https://velvetjourneys.github.io/amazon-aplus-simulator/assets/og-preview-1200x630.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Amazon A+ Content Mobile Simulator &amp; Spec Linter">
+  <meta name="twitter:description" content="Free browser-local Amazon A+ Content mobile previewer, CMYK detector, and 100-char alt-text compliance linter.">
+  <meta name="twitter:image" content="https://velvetjourneys.github.io/amazon-aplus-simulator/assets/og-preview-1200x630.jpg">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Amazon A+ Content Mobile Simulator & Spec Linter",
+        "applicationCategory": "DesignApplication",
+        "operatingSystem": "Any (Browser-Local HTML5)",
+        "softwareVersion": "1.0.0",
+        "url": "https://velvetjourneys.github.io/amazon-aplus-simulator/",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "author": {
+          "@type": "Person",
+          "name": "Abduraman Umerov",
+          "url": "https://destinations.velvetjourneys.online/work-with-me/"
+        },
+        "description": "Free browser-local simulator and compliance linter for Amazon KDP A+ Content and Brand Registry EBC modules. Previews mobile 375px downscaling, checks exact pixel specs and CMYK JPEGs, and validates 100-character alt-text keywords."
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What are the exact image dimensions for Amazon KDP Standard A+ Content?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "The main KDP Standard A+ module sizes are 970x600 px (Standard Image & Text Overlay), 970x300 px (Standard Image Header With Text), 300x300 px (Three or Four Images & Text), 600x180 px (Company Logo), 300x400 px (Single Image & Sidebar), and 150x300 px (Comparison Chart). Files must be RGB JPG or PNG under 2 MB."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why does text inside 970x600 A+ banners look unreadable on phones?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "On a 375px iPhone screen, Amazon scales a 970px Standard A+ banner down to roughly 343px wide (a 0.35x scale factor). Any typography smaller than 29px in your desktop artwork shrinks below 10px on mobile, causing buyers to skip past it."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What words trigger Amazon A+ image alt-text moderation rejection?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Amazon caps image keywords (alt-text) at 100 characters and rejects pricing symbols ($, free, discount, cheap), unverified superlatives (#1, bestseller, guaranteed, award-winning, 100%), time-sensitive terms (limited time, new, today only), external URLs, and Amazon trademark terms (Amazon, Kindle, Prime, KDP)."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does this tool upload my unpublished book or brand artwork?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Every image preview, binary CMYK JPEG check, and PNG proof export runs 100% locally inside your browser memory. Zero files are uploaded to any server, and the page works offline."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does it support Brand Registry Premium A+ (1464x600) modules?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Switch the preset selector from KDP / Standard A+ (970px) to Brand Registry Premium A+ (1464px) to inspect 1464x600 desktop banners and 600x450 mobile hero modules."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Why does CMYK cause problems on Amazon A+ Content?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Amazon KDP and Seller Central require RGB images. Print-exported CMYK JPEGs either fail upload or render with muddy, shifted colors on mobile screens. This inspector scans the JPEG binary SOF header to catch CMYK files before upload."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #0B0E11;
+      --bg-elev: #12161C;
+      --bg-card: #161B22;
+      --bg-input: #0F1318;
+      --border: #252C36;
+      --border-strong: #343E4C;
+      --text: #ECEEF2;
+      --text-muted: #9AA4B2;
+      --text-dim: #6C7685;
+      --accent: #C8A253;
+      --accent-soft: rgba(200, 162, 83, 0.14);
+      --accent-hover: #D9B568;
+      --pass: #3FB950;
+      --pass-soft: rgba(63, 185, 80, 0.14);
+      --warn: #D29922;
+      --warn-soft: rgba(210, 153, 34, 0.15);
+      --fail: #F85149;
+      --fail-soft: rgba(248, 81, 73, 0.15);
+      --info: #58A6FF;
+      --info-soft: rgba(88, 166, 255, 0.14);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.42);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      --font-serif: Georgia, "Times New Roman", serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius: 10px;
+    }
+
+    [data-theme="light"] {
+      --bg: #F7F6F2;
+      --bg-elev: #FFFFFF;
+      --bg-card: #FFFFFF;
+      --bg-input: #FAF8F4;
+      --border: #E4E0D6;
+      --border-strong: #C5BCA9;
+      --text: #181A1F;
+      --text-muted: #555D6B;
+      --text-dim: #667085;
+      --accent: #8F6A1E;
+      --accent-soft: rgba(143, 106, 30, 0.12);
+      --accent-hover: #7F5C1A;
+      --pass: #1A7F37;
+      --pass-soft: rgba(26, 127, 55, 0.12);
+      --warn: #9A6700;
+      --warn-soft: rgba(154, 103, 0, 0.13);
+      --fail: #CF222E;
+      --fail-soft: rgba(207, 34, 46, 0.12);
+      --info: #0969DA;
+      --info-soft: rgba(9, 105, 218, 0.11);
+      --shadow: 0 1px 2px rgba(24, 26, 31, 0.05), 0 6px 16px rgba(24, 26, 31, 0.07), 0 16px 40px rgba(24, 26, 31, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg-elev);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #1A2029, #0F1318);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+    }
+    .brand h1 {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .ver-pill {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1px solid rgba(200, 162, 83, 0.3);
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s, transform 120ms ease-out;
+      white-space: nowrap;
+      text-decoration: none;
+    }
+    .btn:hover {
+      border-color: var(--accent);
+      text-decoration: none;
+    }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #0B0E11;
+    }
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+      color: #0B0E11;
+    }
+    [data-theme="light"] .btn-primary,
+    [data-theme="light"] .btn-primary:hover {
+      color: #FFFFFF;
+    }
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--text-muted);
+    }
+    .btn-ghost:hover {
+      color: var(--text);
+      border-color: var(--border-strong);
+    }
+    .btn-sm {
+      padding: 4px 8px;
+      font-size: 11.5px;
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Main Container */
+    .shell {
+      max-width: 1480px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* Summary Telemetry Strip */
+    .telemetry {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+    }
+    .stat-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .stat-val {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .stat-sub {
+      font-size: 11.5px;
+      color: var(--text-dim);
+      margin-top: 2px;
+    }
+
+    /* Conditional Help Bar */
+    .help-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      background: var(--accent-soft);
+      border: 1px solid rgba(200, 162, 83, 0.4);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      margin-bottom: 18px;
+    }
+    .help-bar.visible { display: flex; }
+    .help-bar-text {
+      font-size: 13px;
+      color: var(--text);
+    }
+    .help-bar-text strong { color: var(--accent); }
+    .help-bar-links {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Main 2-Column Workspace */
+    .workspace {
+      display: grid;
+      grid-template-columns: 440px minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .panel-head {
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .panel-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+    .panel-body {
+      padding: 16px;
+    }
+
+    /* Preset Selector */
+    .preset-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .preset-btn {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+    }
+    .preset-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--text);
+    }
+
+    /* Dropzone */
+    .dropzone {
+      border: 1.5px dashed var(--border-strong);
+      border-radius: var(--radius);
+      background: var(--bg-input);
+      padding: 22px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      margin-bottom: 14px;
+    }
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .dropzone-title {
+      font-weight: 700;
+      font-size: 13.5px;
+      margin-bottom: 4px;
+    }
+    .dropzone-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .dropzone-specs {
+      margin-top: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    /* Module Cards List */
+    .module-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .mod-card {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .mod-card.status-fail { border-left: 3px solid var(--fail); }
+    .mod-card.status-warn { border-left: 3px solid var(--warn); }
+    .mod-card.status-pass { border-left: 3px solid var(--pass); }
+
+    .mod-top {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      margin-bottom: 10px;
+    }
+    .mod-thumb {
+      width: 68px;
+      height: 44px;
+      object-fit: cover;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: #000;
+      flex-shrink: 0;
+    }
+    .mod-meta {
+      flex: 1;
+      min-width: 0;
+    }
+    .mod-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-bottom: 3px;
+    }
+    .mod-dims {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .mod-controls {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      font-size: 12px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+    .icon-btn:hover { border-color: var(--accent); color: var(--text); }
+    .icon-btn.danger:hover { border-color: var(--fail); color: var(--fail); }
+
+    .slot-select {
+      width: 100%;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+
+    /* Badges */
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 4px;
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .badge-pass { background: var(--pass-soft); color: var(--pass); border-color: var(--pass); }
+    .badge-warn { background: var(--warn-soft); color: var(--warn); border-color: var(--warn); }
+    .badge-fail { background: var(--fail-soft); color: var(--fail); border-color: var(--fail); }
+    .badge-info { background: var(--info-soft); color: var(--info); border-color: var(--info); }
+
+    /* Alt-Text Input */
+    .alt-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .alt-count { font-family: var(--font-mono); font-weight: 600; }
+    .alt-count.over { color: var(--fail); }
+    .alt-count.near { color: var(--warn); }
+    .alt-input {
+      width: 100%;
+      padding: 7px 9px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      resize: vertical;
+      min-height: 44px;
+    }
+    .alt-input:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .issue-list {
+      margin-top: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .issue-item {
+      font-size: 11.5px;
+      padding: 4px 8px;
+      border-radius: 5px;
+      line-height: 1.35;
+    }
+    .issue-fail { background: var(--fail-soft); color: var(--fail); }
+    .issue-warn { background: var(--warn-soft); color: var(--warn); }
+
+    /* Stage Controls */
+    .stage-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .seg-group {
+      display: inline-flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 2px;
+      gap: 2px;
+    }
+    .seg-btn {
+      padding: 5px 10px;
+      border-radius: 5px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .seg-btn.active {
+      background: var(--bg-card);
+      color: var(--text);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+    }
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* Preview Canvas Area */
+    .stage-surface {
+      background: repeating-linear-gradient(
+        45deg,
+        var(--bg-input),
+        var(--bg-input) 10px,
+        var(--bg) 10px,
+        var(--bg) 20px
+      );
+      padding: 24px 16px;
+      min-height: 580px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 24px;
+      flex-wrap: wrap;
+      overflow-x: auto;
+    }
+
+    /* Realistic Amazon Mobile Frame (375px) */
+    .phone-frame {
+      width: 375px;
+      flex-shrink: 0;
+      background: #FFFFFF;
+      color: #0F1111;
+      border-radius: 30px;
+      border: 8px solid #1C2026;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+    }
+    .phone-status {
+      background: #131921;
+      color: #FFFFFF;
+      padding: 8px 16px 6px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+    }
+    .amz-mobile-nav {
+      background: #232F3E;
+      color: #FFFFFF;
+      padding: 8px 14px;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .amz-search-pill {
+      background: #FFFFFF;
+      color: #565959;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      flex: 1;
+      margin-left: 10px;
+    }
+    .amz-desc-snippet {
+      padding: 12px 14px;
+      border-bottom: 5px solid #EAEDED;
+      background: #FFFFFF;
+    }
+    .amz-mini-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #0F1111;
+      margin-bottom: 4px;
+    }
+    .amz-mini-p {
+      font-size: 11.5px;
+      color: #565959;
+      line-height: 1.4;
+    }
+    .amz-aplus-mobile {
+      padding: 14px 12px 22px;
+      background: #FFFFFF;
+    }
+    .amz-section-h {
+      font-size: 16px;
+      font-weight: 700;
+      color: #0F1111;
+      margin-bottom: 10px;
+    }
+    .amz-stream {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Realistic Amazon Desktop Frame */
+    .desktop-wrap {
+      flex: 1;
+      min-width: 320px;
+      max-width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .desktop-scale-note {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    .desktop-frame {
+      width: 100%;
+      max-width: 970px;
+      background: #FFFFFF;
+      color: #0F1111;
+      border-radius: 8px;
+      border: 1px solid #D5D9D9;
+      box-shadow: var(--shadow);
+      padding: 20px 24px 28px;
+      font-family: Arial, sans-serif;
+    }
+    .desktop-frame.premium {
+      max-width: 1160px;
+    }
+    .amz-desktop-h {
+      font-size: 20px;
+      font-weight: 700;
+      color: #0F1111;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #EAEDED;
+      margin-bottom: 14px;
+    }
+    .amz-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .amz-mod-wrap {
+      position: relative;
+      width: 100%;
+    }
+    .amz-mod-wrap img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 2px;
+    }
+    .amz-mod-wrap.logo-slot img {
+      max-width: 60%;
+      margin: 0 auto;
+    }
+    .glance-blur img {
+      filter: blur(0.65px) contrast(0.95);
+    }
+    .readability-tag {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      background: rgba(11, 14, 17, 0.86);
+      color: #F3D185;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 6px;
+      border-radius: 4px;
+      pointer-events: none;
+      border: 1px solid rgba(200, 162, 83, 0.45);
+    }
+
+    .empty-stage {
+      text-align: center;
+      padding: 64px 24px;
+      max-width: 420px;
+      margin: auto;
+    }
+    .empty-stage h3 {
+      font-size: 16px;
+      margin-bottom: 8px;
+    }
+    .empty-stage p {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+    }
+
+    /* FAQ Grid */
+    .faq-section {
+      margin-top: 28px;
+    }
+    .faq-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+    .faq-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    details.faq-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+    }
+    details.faq-item summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    details.faq-item summary::after {
+      content: "+";
+      font-family: var(--font-mono);
+      color: var(--accent);
+      font-weight: 700;
+    }
+    details.faq-item[open] summary::after { content: "-"; }
+    details.faq-item p {
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 28px;
+      padding: 18px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .footer-links {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--bg-elev);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 90;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    /* Tactile micro-interactions */
+    .btn:active, .icon-btn:active, .preset-btn:active, .seg-btn:active {
+      transform: scale(0.98);
+    }
+    .icon-btn, .preset-btn, .seg-btn { transition: transform 120ms ease-out; }
+    .dropzone.dragover {
+      box-shadow: 0 0 0 3px var(--accent-soft), 0 10px 26px rgba(0, 0, 0, 0.12);
+    }
+    .kbd {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-bottom-width: 2px;
+      border-radius: 4px;
+      padding: 1px 5px;
+      margin-left: 4px;
+      line-height: 1.4;
+      vertical-align: middle;
+    }
+
+    /* Tabular numerals for measurements & counters */
+    .stat-val, .stat-sub, .mod-dims, .alt-count, .readability-tag,
+    .desktop-scale-note, .dropzone-specs, .ver-pill, .badge {
+      font-variant-numeric: tabular-nums;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        scroll-behavior: auto !important;
+      }
+      .btn:active, .icon-btn:active, .preset-btn:active, .seg-btn:active {
+        transform: none !important;
+      }
+    }
+
+    @media (max-width: 1080px) {
+      .workspace { grid-template-columns: 1fr; }
+      .telemetry { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .faq-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 640px) {
+      .telemetry { grid-template-columns: 1fr; }
+      .faq-grid { grid-template-columns: 1fr; }
+      .phone-frame { width: 100%; max-width: 375px; }
+    }
+  </style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">A+</div>
+    <div>
+      <h1>
+        Amazon A+ Content Mobile Simulator
+        <span class="ver-pill">v1.0.0 · 100% Local</span>
+      </h1>
+      <div class="brand-sub">Preview KDP &amp; Brand Registry A+ modules on iPhone 375px vs Desktop · CMYK &amp; 100-char Alt-Text Linter</div>
+    </div>
+  </div>
+  <div class="top-actions">
+    <a class="btn btn-ghost" href="https://velvetjourneys.github.io/kdp-preflight-inspector/" target="_blank" rel="noopener">Print &amp; EPUB 3 QA ↗</a>
+    <button type="button" class="btn btn-primary" id="btnDemo">Load Demo Stack</button>
+    <button type="button" class="btn" id="btnCopySheet" disabled>Copy Upload Sheet</button>
+    <button type="button" class="btn" id="btnExportPng" disabled>Export Mobile Proof PNG</button>
+    <button type="button" class="btn btn-ghost" id="btnTheme" title="Toggle Dark/Light Theme">Light Mode</button>
+  </div>
+</header>
+
+<main class="shell">
+  <!-- Summary Telemetry -->
+  <section class="telemetry" aria-label="Audit Summary">
+    <div class="stat-card">
+      <div class="stat-label">Readiness</div>
+      <div class="stat-val" id="statReady">0 / 0</div>
+      <div class="stat-sub" id="statReadySub">Drop JPG/PNG modules to begin</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Mobile Downscale</div>
+      <div class="stat-val" id="statScale">0.35×</div>
+      <div class="stat-sub" id="statScaleSub">970px → 343px (min 29px font safe)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Total Stack Weight</div>
+      <div class="stat-val" id="statWeight">0.00 MB</div>
+      <div class="stat-sub">Amazon limit: 2.00 MB per image</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Alt-Text Compliance</div>
+      <div class="stat-val" id="statAlt">0 Issues</div>
+      <div class="stat-sub">100-char cap + moderation triggers</div>
+    </div>
+  </section>
+
+  <!-- Conditional Helper Bar (only shown on real WARN/FAIL) -->
+  <section class="help-bar" id="aplusHelpBar" aria-live="polite">
+    <div class="help-bar-text">
+      <strong>Spotted mobile readability or compliance issues?</strong> Velvet Studio designs bookstore-grade 970×600 Amazon A+ modules built for 6-inch screens (48h delivery, $120–$250).
+    </div>
+    <div class="help-bar-links">
+      <a class="btn btn-primary btn-sm" href="https://destinations.velvetjourneys.online/work-with-me/" target="_blank" rel="noopener">View Live A+ Samples →</a>
+      <a class="btn btn-sm" href="https://contra.com/abduraman_umerov/services?r=abduraman_umerov" target="_blank" rel="noopener">Book 48h Pilot ($150–$250)</a>
+      <a class="btn btn-ghost btn-sm" href="https://destinations.velvetjourneys.online/assets/docs/Velvet-Studio-Dossier-2026.pdf" target="_blank" rel="noopener">Studio Dossier (PDF)</a>
+    </div>
+  </section>
+
+  <div class="workspace">
+    <!-- Left Panel: Upload + Module Spec & Alt-Text Inspector -->
+    <section class="panel" aria-label="Module Stack Inspector">
+      <div class="panel-head">
+        <span class="panel-title">1. A+ Module Stack &amp; Spec Linter</span>
+        <button type="button" class="btn btn-ghost btn-sm" id="btnClear" disabled>Clear All</button>
+      </div>
+      <div class="panel-body">
+        <div class="preset-row" role="group" aria-label="Amazon A+ Preset">
+          <button type="button" class="preset-btn active" id="presetStandard">KDP / Standard A+ (970px)</button>
+          <button type="button" class="preset-btn" id="presetPremium">Premium A+ (1464px)</button>
+        </div>
+
+        <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload Amazon A+ JPG or PNG modules">
+          <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,image/jpeg,image/png,image/webp,image/gif" multiple hidden>
+          <div class="dropzone-title">Drop A+ JPG / PNG modules here or click to browse</div>
+          <div class="dropzone-sub">100% browser-local · zero uploads · max 10 modules</div>
+          <div class="dropzone-specs" id="dropzoneSpecs">Auto-detects 970×600 · 970×300 · 300×300 · 600×180 · 300×400 · 150×300</div>
+        </div>
+
+        <div class="module-list" id="moduleList"></div>
+      </div>
+    </section>
+
+    <!-- Right Panel: Live Amazon Mobile & Desktop Simulator -->
+    <section class="panel" aria-label="Live Amazon Preview Stage">
+      <div class="panel-head">
+        <div class="stage-toolbar" style="width:100%">
+          <div class="seg-group" role="tablist" aria-label="Viewport Mode">
+            <button type="button" class="seg-btn active" id="viewMobile" role="tab" aria-selected="true">Mobile (iPhone 375px)<kbd class="kbd">1</kbd></button>
+            <button type="button" class="seg-btn" id="viewDesktop" role="tab" aria-selected="false">Desktop<kbd class="kbd">2</kbd></button>
+            <button type="button" class="seg-btn" id="viewBoth" role="tab" aria-selected="false">Side-by-Side<kbd class="kbd">3</kbd></button>
+          </div>
+          <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;">
+            <label class="toggle-label">
+              <input type="checkbox" id="chkReadability" checked>
+              Scale &amp; Font Guide
+            </label>
+            <label class="toggle-label">
+              <input type="checkbox" id="chkGlance">
+              Mobile Glance Blur<kbd class="kbd">B</kbd>
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="stage-surface" id="stageSurface">
+        <div class="empty-stage" id="emptyStage">
+          <h3>See Your A+ Modules Like 70% of Amazon Shoppers</h3>
+          <p>Drop your 970×600, 970×300, or 300×300 banners on the left—or load our 4-module editorial demo stack—to inspect real mobile downscaling, CMYK issues, and 100-character alt-text compliance.</p>
+          <button type="button" class="btn btn-primary" id="btnDemoEmpty">Load 4-Module Demo Stack</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- FAQ Section -->
+  <section class="faq-section" aria-label="Frequently Asked Questions">
+    <h2 class="faq-title">Amazon A+ Content Specs &amp; Compliance FAQ</h2>
+    <div class="faq-grid">
+      <details class="faq-item">
+        <summary>Exact KDP Standard A+ dimensions?</summary>
+        <p>Standard Image &amp; Text Overlay is 970×600 px, Standard Image Header is 970×300 px, Three/Four Images &amp; Text cards are 300×300 px, Company Logo is 600×180 px, Sidebar is 300×400 px, and Comparison thumbnails are 150×300 px. Keep every JPG or PNG under 2 MB in RGB.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Why does small text fail on mobile?</summary>
+        <p>Inside an iPhone 375px viewport, Amazon shrinks a 970px desktop banner to roughly 343px wide (0.35× scale). Text set below 29px in your 970×600 artwork drops under 10px on a phone and becomes illegible without pinch-zooming.</p>
+      </details>
+      <details class="faq-item">
+        <summary>What triggers alt-text rejection?</summary>
+        <p>Amazon enforces a 100-character limit per Image Keywords field and flags prices ($, free, sale, discount), unverified claims (#1, bestseller, guaranteed, award-winning), time-sensitive terms (new, limited time), external URLs, and Amazon/Kindle/Prime brand names.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Why check for CMYK JPEGs?</summary>
+        <p>Print designers often export A+ graphics in CMYK by accident. Amazon expects sRGB; CMYK JPEGs either get rejected or display with washed-out colors on iOS and Android screens. This tool inspects the raw JPEG SOF header locally.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Does it support Premium A+ (1464px)?</summary>
+        <p>Yes. Toggle to Brand Registry Premium A+ (1464px) at the top of the left panel to audit 1464×600 desktop modules and 600×450 dedicated mobile hero banners.</p>
+      </details>
+      <details class="faq-item">
+        <summary>Are my unpublished files uploaded?</summary>
+        <p>Never. All image rendering, JPEG CMYK header inspection, alt-text linting, and PNG proof generation happen 100% locally in your browser with zero network requests.</p>
+      </details>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div>Built by <strong>Velvet Studio</strong> (Abduraman Umerov) · MIT Open-Source · Zero uploads, works offline.</div>
+  <div class="footer-links">
+    <a href="https://velvetjourneys.github.io/kdp-preflight-inspector/" target="_blank" rel="noopener">KDP Pre-Flight Inspector (PDF &amp; EPUB 3)</a>
+    <a href="https://destinations.velvetjourneys.online/work-with-me/" target="_blank" rel="noopener">Studio Showcase</a>
+    <a href="https://destinations.velvetjourneys.online/assets/docs/Velvet-Studio-Dossier-2026.pdf" target="_blank" rel="noopener">Studio Dossier (PDF)</a>
+    <a href="https://github.com/VelvetJourneys/amazon-aplus-simulator" target="_blank" rel="noopener">GitHub</a>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  const MAX_MODULES = 10;
+  const MAX_FILE_BYTES = 25 * 1024 * 1024;
+  const AMAZON_LIMIT_BYTES = 2 * 1024 * 1024;
+  const MOBILE_WARN_BYTES = 1 * 1024 * 1024;
+  const MOBILE_INNER_PX = 343;
+
+  const SLOTS = {
+    standard: [
+      { id: "std_970_600", label: "Standard Image & Text Overlay (970×600)", w: 970, h: 600 },
+      { id: "std_970_300", label: "Standard Image Header With Text (970×300)", w: 970, h: 300 },
+      { id: "std_300_300", label: "3-Col / 4-Col Feature Card (300×300)", w: 300, h: 300 },
+      { id: "std_600_180", label: "Standard Company Logo (600×180)", w: 600, h: 180 },
+      { id: "std_300_400", label: "Single Image & Sidebar (300×400)", w: 300, h: 400 },
+      { id: "std_150_300", label: "Comparison Chart Thumbnail (150×300)", w: 150, h: 300 }
+    ],
+    premium: [
+      { id: "prm_1464_600", label: "Premium Full-Width Desktop Hero (1464×600)", w: 1464, h: 600 },
+      { id: "prm_600_450", label: "Premium Dedicated Mobile Hero (600×450)", w: 600, h: 450 },
+      { id: "std_300_300", label: "Feature Grid Card (300×300)", w: 300, h: 300 },
+      { id: "std_970_600", label: "Standard Fallback Banner (970×600)", w: 970, h: 600 }
+    ]
+  };
+
+  const PROHIBITED_PATTERNS = [
+    { label: "Pricing / promo term", re: /(\$|€|£|\bprice\b|\bcheap\b|\bdiscount\b|\bsale\b|\bfree\b|\bbonus\b|\bdeal\b|\baffordable\b|\bpromo\b)/i },
+    { label: "Unverified superlative", re: /(#1\b|\bnumber one\b|\bbestseller\b|\bbest-selling\b|\bbest seller\b|\btop-rated\b|\baward-winning\b|\bguaranteed\b|\b100\s*%(?!\w)|\bproven\b|\bmiracle\b|\bcure\b|\bofficial\b)/i },
+    { label: "Time-sensitive claim", re: /(\blimited time\b|\bcoming soon\b|\bact now\b|\btoday only\b|\b2025\b|\b2026\b)/i },
+    { label: "Amazon / external brand or URL", re: /(\bamazon\b|\bkindle\b|\bprime\b|\baudible\b|\bkdp\b|https?:\/\/|\bwww\.|\.com\b|@)/i }
+  ];
+
+  const state = {
+    preset: "standard",
+    view: "mobile",
+    showReadability: true,
+    glanceBlur: false,
+    modules: [],
+    nextId: 1
+  };
+
+  const el = {
+    dropzone: document.getElementById("dropzone"),
+    fileInput: document.getElementById("fileInput"),
+    dropzoneSpecs: document.getElementById("dropzoneSpecs"),
+    moduleList: document.getElementById("moduleList"),
+    stageSurface: document.getElementById("stageSurface"),
+    aplusHelpBar: document.getElementById("aplusHelpBar"),
+    statReady: document.getElementById("statReady"),
+    statReadySub: document.getElementById("statReadySub"),
+    statScale: document.getElementById("statScale"),
+    statScaleSub: document.getElementById("statScaleSub"),
+    statWeight: document.getElementById("statWeight"),
+    statAlt: document.getElementById("statAlt"),
+    btnDemo: document.getElementById("btnDemo"),
+    btnDemoEmpty: document.getElementById("btnDemoEmpty"),
+    btnCopySheet: document.getElementById("btnCopySheet"),
+    btnExportPng: document.getElementById("btnExportPng"),
+    btnClear: document.getElementById("btnClear"),
+    btnTheme: document.getElementById("btnTheme"),
+    presetStandard: document.getElementById("presetStandard"),
+    presetPremium: document.getElementById("presetPremium"),
+    viewMobile: document.getElementById("viewMobile"),
+    viewDesktop: document.getElementById("viewDesktop"),
+    viewBoth: document.getElementById("viewBoth"),
+    chkReadability: document.getElementById("chkReadability"),
+    chkGlance: document.getElementById("chkGlance"),
+    toast: document.getElementById("toast")
+  };
+
+  let toastTimer = null;
+  function showToast(msg) {
+    el.toast.textContent = msg;
+    el.toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () {
+      el.toast.classList.remove("show");
+    }, 2600);
+  }
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute("data-theme", theme);
+    el.btnTheme.textContent = theme === "dark" ? "Light Mode" : "Dark Mode";
+    const kbd = document.createElement("kbd");
+    kbd.className = "kbd";
+    kbd.textContent = "T";
+    el.btnTheme.appendChild(kbd);
+    try { localStorage.setItem("aplus_sim_theme", theme); } catch (_) {}
+  }
+  (function initTheme() {
+    let saved = "dark";
+    try { saved = localStorage.getItem("aplus_sim_theme") || "dark"; } catch (_) {}
+    applyTheme(saved === "light" ? "light" : "dark");
+  })();
+
+  function getSlots() {
+    return SLOTS[state.preset];
+  }
+
+  function getSlotById(slotId) {
+    const list = getSlots();
+    for (let i = 0; i < list.length; i++) {
+      if (list[i].id === slotId) return list[i];
+    }
+    return list[0];
+  }
+
+  function detectBestSlot(w, h) {
+    const list = getSlots();
+    for (let i = 0; i < list.length; i++) {
+      if (list[i].w === w && list[i].h === h) return list[i].id;
+    }
+    const targetRatio = h > 0 ? w / h : 1;
+    let best = list[0].id;
+    let bestScore = Infinity;
+    for (let i = 0; i < list.length; i++) {
+      const s = list[i];
+      const ratioDiff = Math.abs((s.w / s.h) - targetRatio);
+      const sizeDiff = Math.abs(s.w - w) / 2000;
+      const score = ratioDiff * 2 + sizeDiff;
+      if (score < bestScore) {
+        bestScore = score;
+        best = s.id;
+      }
+    }
+    return best;
+  }
+
+  // Binary JPEG SOF0/SOF1/SOF2/SOF3 component count scanner for CMYK (4 components)
+  function detectJpegCmyk(buffer) {
+    const bytes = new Uint8Array(buffer);
+    if (bytes.length < 12 || bytes[0] !== 0xFF || bytes[1] !== 0xD8) {
+      return { isJpeg: false, isCmyk: false, components: 0 };
+    }
+    let pos = 2;
+    const limit = Math.min(bytes.length, 65536);
+    while (pos + 4 < limit) {
+      if (bytes[pos] !== 0xFF) { pos++; continue; }
+      while (pos < limit && bytes[pos] === 0xFF) pos++;
+      if (pos >= limit) break;
+      const marker = bytes[pos++];
+      if (marker === 0xD9 || marker === 0xDA) break; // EOI or SOS
+      if (marker === 0x01 || (marker >= 0xD0 && marker <= 0xD7)) continue;
+      if (pos + 2 > limit) break;
+      const segLen = (bytes[pos] << 8) | bytes[pos + 1];
+      if (segLen < 2) break;
+      if (marker === 0xC0 || marker === 0xC1 || marker === 0xC2 || marker === 0xC3) {
+        if (pos + 7 < limit) {
+          const components = bytes[pos + 7];
+          return { isJpeg: true, isCmyk: components === 4, components: components };
+        }
+        break;
+      }
+      pos += segLen;
+    }
+    return { isJpeg: true, isCmyk: false, components: 3 };
+  }
+
+  function lintAltText(text) {
+    const issues = [];
+    const trimmed = (text || "").trim();
+    const len = text ? Array.from(text).length : 0;
+
+    if (len === 0) {
+      issues.push({ level: "warn", msg: "Alt-text is empty. Add up to 100 chars for accessibility & Amazon search indexing." });
+      return { len: 0, issues: issues };
+    }
+    if (len > 100) {
+      issues.push({ level: "fail", msg: "Exceeds Amazon's 100-character limit (" + len + "/100)." });
+    }
+    for (let i = 0; i < PROHIBITED_PATTERNS.length; i++) {
+      const p = PROHIBITED_PATTERNS[i];
+      const match = trimmed.match(p.re);
+      if (match) {
+        issues.push({ level: "fail", msg: p.label + ' detected: "' + match[0] + '"' });
+      }
+    }
+    const words = trimmed.toLowerCase().match(/[a-z]{4,}/g) || [];
+    const freq = Object.create(null);
+    for (let i = 0; i < words.length; i++) {
+      const w = words[i];
+      freq[w] = (freq[w] || 0) + 1;
+      if (freq[w] === 3) {
+        issues.push({ level: "warn", msg: 'Possible keyword stuffing: "' + w + '" repeated 3+ times.' });
+      }
+    }
+    return { len: len, issues: issues };
+  }
+
+  function auditModule(mod) {
+    const slot = getSlotById(mod.slotId);
+    const issues = [];
+    const ext = (mod.name.split(".").pop() || "").toLowerCase();
+    const isAllowedFormat = mod.mime === "image/jpeg" || mod.mime === "image/png" || ext === "jpg" || ext === "jpeg" || ext === "png";
+
+    if (!isAllowedFormat) {
+      issues.push({ level: "fail", msg: "Unsupported format (" + (mod.mime || ext || "unknown") + "). Amazon A+ requires JPG or PNG." });
+    }
+    if (mod.decodeFailed) {
+      issues.push({ level: "fail", msg: "Could not decode image. File is corrupt, empty, or not a real JPG/PNG." });
+    }
+    if (mod.isCmyk) {
+      issues.push({ level: "fail", msg: "CMYK JPEG detected (4 channels). Convert to sRGB before uploading to Amazon." });
+    }
+    if (mod.bytes > AMAZON_LIMIT_BYTES) {
+      issues.push({ level: "fail", msg: "File exceeds Amazon's 2.00 MB limit (" + (mod.bytes / 1048576).toFixed(2) + " MB)." });
+    } else if (mod.bytes > MOBILE_WARN_BYTES) {
+      issues.push({ level: "warn", msg: "Heavy file (" + (mod.bytes / 1048576).toFixed(2) + " MB). Compress under 1 MB for faster mobile load." });
+    }
+
+    if (mod.w > 0 && mod.h > 0) {
+      if (mod.w < slot.w || mod.h < slot.h) {
+        issues.push({ level: "fail", msg: "Undersized for " + slot.w + "×" + slot.h + " slot (actual " + mod.w + "×" + mod.h + " px)." });
+      } else {
+        const expectedR = slot.w / slot.h;
+        const actualR = mod.w / mod.h;
+        const delta = Math.abs(actualR - expectedR) / expectedR;
+        if (delta > 0.03) {
+          issues.push({ level: "warn", msg: "Aspect ratio mismatch (" + mod.w + "×" + mod.h + " vs " + slot.w + "×" + slot.h + "). Amazon will crop edges." });
+        }
+      }
+    }
+
+    const altAudit = lintAltText(mod.altText);
+    for (let i = 0; i < altAudit.issues.length; i++) {
+      issues.push(altAudit.issues[i]);
+    }
+
+    let status = "pass";
+    for (let i = 0; i < issues.length; i++) {
+      if (issues[i].level === "fail") { status = "fail"; break; }
+      if (issues[i].level === "warn") { status = "warn"; }
+    }
+    return { status: status, issues: issues, altLen: altAudit.len, altIssuesCount: altAudit.issues.length, slot: slot };
+  }
+
+  function handleFiles(fileList) {
+    const files = Array.prototype.slice.call(fileList || []);
+    if (!files.length) return;
+    let skipped = 0;
+
+    files.forEach(function (file) {
+      if (state.modules.length >= MAX_MODULES) {
+        skipped++;
+        return;
+      }
+      if (file.size > MAX_FILE_BYTES) {
+        showToast("Skipped " + file.name + " (exceeds 25 MB browser safety cap).");
+        return;
+      }
+
+      const objectUrl = URL.createObjectURL(file);
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const cmykInfo = detectJpegCmyk(ev.target.result);
+        const img = new Image();
+        img.onload = function () {
+          const w = img.naturalWidth || 0;
+          const h = img.naturalHeight || 0;
+          state.modules.push({
+            id: state.nextId++,
+            name: file.name,
+            mime: file.type || "",
+            bytes: file.size,
+            w: w,
+            h: h,
+            isCmyk: cmykInfo.isCmyk,
+            url: objectUrl,
+            slotId: detectBestSlot(w, h),
+            altText: ""
+          });
+          renderAll();
+        };
+        img.onerror = function () {
+          state.modules.push({
+            id: state.nextId++,
+            name: file.name,
+            mime: file.type || "",
+            bytes: file.size,
+            w: 0,
+            h: 0,
+            isCmyk: cmykInfo.isCmyk,
+            decodeFailed: true,
+            url: objectUrl,
+            slotId: getSlots()[0].id,
+            altText: ""
+          });
+          renderAll();
+        };
+        img.src = objectUrl;
+      };
+      reader.onerror = reader.onabort = function () {
+        URL.revokeObjectURL(objectUrl);
+        showToast("Failed to read " + file.name + ".");
+      };
+      reader.readAsArrayBuffer(file.slice(0, 65536));
+    });
+
+    if (skipped > 0) {
+      showToast("Maximum " + MAX_MODULES + " modules reached (" + skipped + " skipped).");
+    }
+  }
+
+  function clearModules() {
+    state.modules.forEach(function (m) {
+      if (m.url && m.url.indexOf("blob:") === 0) {
+        URL.revokeObjectURL(m.url);
+      }
+    });
+    state.modules = [];
+    renderAll();
+  }
+
+  function removeModule(id) {
+    const idx = state.modules.findIndex(function (m) { return m.id === id; });
+    if (idx === -1) return;
+    const m = state.modules[idx];
+    if (m.url && m.url.indexOf("blob:") === 0) {
+      URL.revokeObjectURL(m.url);
+    }
+    state.modules.splice(idx, 1);
+    renderAll();
+  }
+
+  function moveModule(id, dir) {
+    const idx = state.modules.findIndex(function (m) { return m.id === id; });
+    if (idx === -1) return;
+    const target = idx + dir;
+    if (target < 0 || target >= state.modules.length) return;
+    const tmp = state.modules[idx];
+    state.modules[idx] = state.modules[target];
+    state.modules[target] = tmp;
+    renderAll();
+  }
+
+  function renderTelemetry(audits) {
+    const total = state.modules.length;
+    let passCount = 0;
+    let warnOrFail = 0;
+    let totalBytes = 0;
+    let altIssueCount = 0;
+
+    for (let i = 0; i < total; i++) {
+      totalBytes += state.modules[i].bytes;
+      altIssueCount += audits[i].altIssuesCount;
+      if (audits[i].status === "pass") passCount++;
+      else warnOrFail++;
+    }
+
+    el.statReady.textContent = passCount + " / " + total;
+    el.statReadySub.textContent = total === 0
+      ? "Drop JPG/PNG modules to begin"
+      : (warnOrFail === 0 ? "All modules ready for Amazon upload" : warnOrFail + " module(s) need attention");
+
+    const baseWidth = state.preset === "premium" ? 1464 : 970;
+    const scale = MOBILE_INNER_PX / baseWidth;
+    const minFont = Math.ceil(10 / scale);
+    el.statScale.textContent = scale.toFixed(2) + "×";
+    el.statScaleSub.textContent = baseWidth + "px → " + MOBILE_INNER_PX + "px (min " + minFont + "px font safe)";
+
+    el.statWeight.textContent = (totalBytes / 1048576).toFixed(2) + " MB";
+    el.statAlt.textContent = altIssueCount === 0 ? "0 Issues" : altIssueCount + " Flag(s)";
+
+    el.btnCopySheet.disabled = total === 0;
+    el.btnExportPng.disabled = total === 0;
+    el.btnClear.disabled = total === 0;
+
+    if (total > 0 && warnOrFail > 0) {
+      el.aplusHelpBar.classList.add("visible");
+    } else {
+      el.aplusHelpBar.classList.remove("visible");
+    }
+  }
+
+  function renderModuleList(audits) {
+    el.moduleList.textContent = "";
+    const slots = getSlots();
+
+    state.modules.forEach(function (mod, idx) {
+      const a = audits[idx];
+      const card = document.createElement("div");
+      card.className = "mod-card status-" + a.status;
+
+      // Top row
+      const top = document.createElement("div");
+      top.className = "mod-top";
+
+      const thumb = document.createElement("img");
+      thumb.className = "mod-thumb";
+      thumb.src = mod.url;
+      thumb.alt = "";
+
+      const meta = document.createElement("div");
+      meta.className = "mod-meta";
+
+      const nameEl = document.createElement("div");
+      nameEl.className = "mod-name";
+      nameEl.textContent = (idx + 1) + ". " + mod.name;
+      nameEl.title = mod.name;
+
+      const dimsEl = document.createElement("div");
+      dimsEl.className = "mod-dims";
+      dimsEl.textContent = (mod.decodeFailed ? "Unreadable · " : (mod.w + "×" + mod.h + " px · ")) + (mod.bytes / 1024).toFixed(0) + " KB · " + (mod.isCmyk ? "CMYK" : "RGB");
+
+      meta.appendChild(nameEl);
+      meta.appendChild(dimsEl);
+
+      const controls = document.createElement("div");
+      controls.className = "mod-controls";
+
+      const btnUp = document.createElement("button");
+      btnUp.type = "button";
+      btnUp.className = "icon-btn";
+      btnUp.textContent = "↑";
+      btnUp.title = "Move Up";
+      btnUp.disabled = idx === 0;
+      btnUp.addEventListener("click", function () { moveModule(mod.id, -1); });
+
+      const btnDown = document.createElement("button");
+      btnDown.type = "button";
+      btnDown.className = "icon-btn";
+      btnDown.textContent = "↓";
+      btnDown.title = "Move Down";
+      btnDown.disabled = idx === state.modules.length - 1;
+      btnDown.addEventListener("click", function () { moveModule(mod.id, 1); });
+
+      const btnDel = document.createElement("button");
+      btnDel.type = "button";
+      btnDel.className = "icon-btn danger";
+      btnDel.textContent = "×";
+      btnDel.title = "Remove";
+      btnDel.addEventListener("click", function () { removeModule(mod.id); });
+
+      controls.appendChild(btnUp);
+      controls.appendChild(btnDown);
+      controls.appendChild(btnDel);
+
+      top.appendChild(thumb);
+      top.appendChild(meta);
+      top.appendChild(controls);
+      card.appendChild(top);
+
+      // Slot selector
+      const sel = document.createElement("select");
+      sel.className = "slot-select";
+      sel.setAttribute("aria-label", "Amazon A+ Module Slot");
+      slots.forEach(function (s) {
+        const opt = document.createElement("option");
+        opt.value = s.id;
+        opt.textContent = s.label;
+        if (s.id === mod.slotId) opt.selected = true;
+        sel.appendChild(opt);
+      });
+      sel.addEventListener("change", function () {
+        mod.slotId = sel.value;
+        renderAll();
+      });
+      card.appendChild(sel);
+
+      // Status badges
+      const bRow = document.createElement("div");
+      bRow.className = "badge-row";
+
+      const stBadge = document.createElement("span");
+      stBadge.className = "badge badge-" + a.status;
+      stBadge.textContent = a.status.toUpperCase();
+      bRow.appendChild(stBadge);
+
+      const scaleVal = mod.w > 0 ? (MOBILE_INNER_PX / mod.w) : 0.35;
+      const scBadge = document.createElement("span");
+      scBadge.className = "badge badge-info";
+      scBadge.textContent = "Mobile " + Math.min(1, scaleVal).toFixed(2) + "×";
+      bRow.appendChild(scBadge);
+
+      card.appendChild(bRow);
+
+      // Alt-text field
+      const altHead = document.createElement("div");
+      altHead.className = "alt-head";
+      const altLbl = document.createElement("span");
+      altLbl.textContent = "Image Keywords (Alt-Text)";
+      const altCnt = document.createElement("span");
+      altCnt.className = "alt-count" + (a.altLen > 100 ? " over" : (a.altLen > 90 ? " near" : ""));
+      altCnt.textContent = a.altLen + " / 100";
+      altHead.appendChild(altLbl);
+      altHead.appendChild(altCnt);
+      card.appendChild(altHead);
+
+      const ta = document.createElement("textarea");
+      ta.className = "alt-input";
+      ta.placeholder = "Describe the image clearly (max 100 chars, no prices or #1 claims)...";
+      ta.value = mod.altText;
+      ta.addEventListener("input", function () {
+        mod.altText = ta.value;
+        // Re-evaluate the full audit (includes duplicate-filename guard) without losing textarea focus
+        const all = computeAudits();
+        const fresh = all[idx];
+        altCnt.textContent = fresh.altLen + " / 100";
+        altCnt.className = "alt-count" + (fresh.altLen > 100 ? " over" : (fresh.altLen > 90 ? " near" : ""));
+        card.className = "mod-card status-" + fresh.status;
+        stBadge.className = "badge badge-" + fresh.status;
+        stBadge.textContent = fresh.status.toUpperCase();
+        renderIssuesInto(issueBox, fresh.issues);
+        renderTelemetry(all);
+      });
+      card.appendChild(ta);
+
+      const issueBox = document.createElement("div");
+      issueBox.className = "issue-list";
+      renderIssuesInto(issueBox, a.issues);
+      card.appendChild(issueBox);
+
+      el.moduleList.appendChild(card);
+    });
+  }
+
+  function renderIssuesInto(container, issues) {
+    container.textContent = "";
+    issues.forEach(function (iss) {
+      const div = document.createElement("div");
+      div.className = "issue-item issue-" + iss.level;
+      div.textContent = (iss.level === "fail" ? "FAIL: " : "WARN: ") + iss.msg;
+      container.appendChild(div);
+    });
+  }
+
+  function buildModuleFigure(mod, isMobile) {
+    const wrap = document.createElement("div");
+    wrap.className = "amz-mod-wrap" + (mod.slotId === "std_600_180" ? " logo-slot" : "") + (state.glanceBlur && isMobile ? " glance-blur" : "");
+    const img = document.createElement("img");
+    img.src = mod.url;
+    img.alt = mod.altText || mod.name;
+    wrap.appendChild(img);
+
+    if (state.showReadability) {
+      const tag = document.createElement("div");
+      tag.className = "readability-tag";
+      if (mod.decodeFailed) {
+        tag.textContent = "Unreadable image";
+      } else if (isMobile && mod.w > 0) {
+        const ratio = Math.min(1, MOBILE_INNER_PX / mod.w);
+        const minPx = Math.ceil(10 / ratio);
+        tag.textContent = mod.w + "×" + mod.h + " · " + ratio.toFixed(2) + "× · ≥" + minPx + "px font";
+      } else {
+        tag.textContent = mod.w + "×" + mod.h + " px";
+      }
+      wrap.appendChild(tag);
+    }
+    return wrap;
+  }
+
+  function renderMobileFrame() {
+    const frame = document.createElement("div");
+    frame.className = "phone-frame";
+
+    const status = document.createElement("div");
+    status.className = "phone-status";
+    const sLeft = document.createElement("span");
+    sLeft.textContent = "9:41";
+    const sRight = document.createElement("span");
+    sRight.textContent = "5G · 100%";
+    status.appendChild(sLeft);
+    status.appendChild(sRight);
+    frame.appendChild(status);
+
+    const nav = document.createElement("div");
+    nav.className = "amz-mobile-nav";
+    const brandSpan = document.createElement("strong");
+    brandSpan.textContent = "amazon";
+    const pill = document.createElement("div");
+    pill.className = "amz-search-pill";
+    pill.textContent = "Search Amazon";
+    nav.appendChild(brandSpan);
+    nav.appendChild(pill);
+    frame.appendChild(nav);
+
+    const desc = document.createElement("div");
+    desc.className = "amz-desc-snippet";
+    const mt = document.createElement("div");
+    mt.className = "amz-mini-title";
+    mt.textContent = state.preset === "premium" ? "Product Details" : "Book Description";
+    const mp = document.createElement("div");
+    mp.className = "amz-mini-p";
+    mp.textContent = "Over 70% of mobile shoppers scroll past collapsed text and look straight at your A+ visuals below...";
+    desc.appendChild(mt);
+    desc.appendChild(mp);
+    frame.appendChild(desc);
+
+    const sec = document.createElement("div");
+    sec.className = "amz-aplus-mobile";
+    const h = document.createElement("div");
+    h.className = "amz-section-h";
+    h.textContent = state.preset === "premium" ? "From the brand" : "From the Publisher";
+    sec.appendChild(h);
+
+    const stream = document.createElement("div");
+    stream.className = "amz-stream";
+    state.modules.forEach(function (mod) {
+      stream.appendChild(buildModuleFigure(mod, true));
+    });
+    sec.appendChild(stream);
+    frame.appendChild(sec);
+    return frame;
+  }
+
+  function renderDesktopFrame() {
+    const outer = document.createElement("div");
+    outer.className = "desktop-wrap";
+
+    const note = document.createElement("div");
+    note.className = "desktop-scale-note";
+    note.textContent = state.preset === "premium"
+      ? "Desktop Brand Registry Premium A+ Canvas (1464px spec)"
+      : "Desktop Amazon Standard A+ Canvas (970px spec)";
+    outer.appendChild(note);
+
+    const frame = document.createElement("div");
+    frame.className = "desktop-frame" + (state.preset === "premium" ? " premium" : "");
+
+    const h = document.createElement("div");
+    h.className = "amz-desktop-h";
+    h.textContent = state.preset === "premium" ? "From the brand" : "From the Publisher";
+    frame.appendChild(h);
+
+    const stream = document.createElement("div");
+    stream.className = "amz-stream";
+
+    // Group consecutive 300x300 cards into a 3-column grid on desktop
+    let i = 0;
+    while (i < state.modules.length) {
+      if (state.modules[i].slotId === "std_300_300") {
+        const grid = document.createElement("div");
+        grid.className = "amz-grid-3";
+        while (i < state.modules.length && state.modules[i].slotId === "std_300_300") {
+          grid.appendChild(buildModuleFigure(state.modules[i], false));
+          i++;
+        }
+        stream.appendChild(grid);
+      } else {
+        stream.appendChild(buildModuleFigure(state.modules[i], false));
+        i++;
+      }
+    }
+
+    frame.appendChild(stream);
+    outer.appendChild(frame);
+    return outer;
+  }
+
+  function renderStage() {
+    el.stageSurface.textContent = "";
+    if (state.modules.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "empty-stage";
+      const h3 = document.createElement("h3");
+      h3.textContent = "See Your A+ Modules Like 70% of Amazon Shoppers";
+      const p = document.createElement("p");
+      p.textContent = "Drop your 970×600, 970×300, or 300×300 banners on the left, or load our 4-module editorial demo stack to inspect real mobile downscaling, CMYK issues, and 100-character alt-text compliance.";
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn btn-primary";
+      b.textContent = "Load 4-Module Demo Stack";
+      b.addEventListener("click", loadDemoStack);
+      empty.appendChild(h3);
+      empty.appendChild(p);
+      empty.appendChild(b);
+      el.stageSurface.appendChild(empty);
+      return;
+    }
+
+    if (state.view === "mobile" || state.view === "both") {
+      el.stageSurface.appendChild(renderMobileFrame());
+    }
+    if (state.view === "desktop" || state.view === "both") {
+      el.stageSurface.appendChild(renderDesktopFrame());
+    }
+  }
+
+  function computeAudits() {
+    const audits = state.modules.map(auditModule);
+    const counts = Object.create(null);
+    state.modules.forEach(function (m) {
+      const key = m.name.toLowerCase();
+      counts[key] = (counts[key] || 0) + 1;
+    });
+    audits.forEach(function (a, i) {
+      if (counts[state.modules[i].name.toLowerCase()] > 1) {
+        a.issues.push({ level: "warn", msg: "Duplicate filename \"" + state.modules[i].name + "\" — rename to avoid Amazon upload confusion." });
+        let s = "pass";
+        for (let j = 0; j < a.issues.length; j++) {
+          if (a.issues[j].level === "fail") { s = "fail"; break; }
+          if (a.issues[j].level === "warn") s = "warn";
+        }
+        a.status = s;
+      }
+    });
+    return audits;
+  }
+
+  function renderAll() {
+    const audits = computeAudits();
+    renderTelemetry(audits);
+    renderModuleList(audits);
+    renderStage();
+  }
+
+  // Procedural Canvas Demo Generator (100% offline, zero external assets)
+  function canvasToBlobModule(canvas, name, slotId, altText) {
+    return new Promise(function (resolve) {
+      canvas.toBlob(function (blob) {
+        const url = URL.createObjectURL(blob);
+        resolve({
+          id: state.nextId++,
+          name: name,
+          mime: "image/jpeg",
+          bytes: blob.size,
+          w: canvas.width,
+          h: canvas.height,
+          isCmyk: false,
+          url: url,
+          slotId: slotId,
+          altText: altText
+        });
+      }, "image/jpeg", 0.9);
+    });
+  }
+
+  function drawDemoHero() {
+    const c = document.createElement("canvas");
+    c.width = 970; c.height = 600;
+    const ctx = c.getContext("2d");
+
+    const grad = ctx.createLinearGradient(0, 0, 970, 600);
+    grad.addColorStop(0, "#141B22");
+    grad.addColorStop(1, "#0B0F14");
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 970, 600);
+
+    // Editorial gold border
+    ctx.strokeStyle = "#C8A253";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(28, 28, 914, 544);
+
+    // Right arch silhouette
+    ctx.fillStyle = "#1E2A36";
+    ctx.fillRect(580, 72, 320, 456);
+    ctx.strokeStyle = "rgba(200,162,83,0.45)";
+    ctx.strokeRect(596, 88, 288, 424);
+    ctx.fillStyle = "#C8A253";
+    ctx.font = "600 16px Georgia, serif";
+    ctx.textAlign = "center";
+    ctx.fillText("AMALFI & RAVELLO", 740, 275);
+    ctx.fillStyle = "#E5E7EB";
+    ctx.font = "400 14px Georgia, serif";
+    ctx.fillText("SLOW TRAVEL FIELD EDITION", 740, 305);
+
+    // Left large mobile-safe typography
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#C8A253";
+    ctx.font = "700 18px sans-serif";
+    ctx.fillText("VELVET PRESS · PRINT & DIGITAL", 68, 128);
+
+    ctx.fillStyle = "#F7F5F0";
+    ctx.font = "700 54px Georgia, serif";
+    ctx.fillText("Slow Coastal", 68, 214);
+    ctx.fillText("Itineraries.", 68, 278);
+
+    ctx.fillStyle = "#B8C1CC";
+    ctx.font = "400 26px sans-serif";
+    ctx.fillText("Ferry timings, quiet ridge walks,", 68, 344);
+    ctx.fillText("and 12 hand-drawn coastal maps.", 68, 382);
+
+    ctx.fillStyle = "#C8A253";
+    ctx.fillRect(68, 444, 240, 48);
+    ctx.fillStyle = "#0B0F14";
+    ctx.font = "700 20px sans-serif";
+    ctx.fillText("84-PAGE FIELD GUIDE", 86, 475);
+
+    return canvasToBlobModule(
+      c,
+      "01-hero-amalfi-970x600.jpg",
+      "std_970_600",
+      "Amalfi and Ravello slow travel guidebook hero banner with coastal itinerary overview"
+    );
+  }
+
+  function drawDemoSpread() {
+    const c = document.createElement("canvas");
+    c.width = 970; c.height = 600;
+    const ctx = c.getContext("2d");
+
+    ctx.fillStyle = "#EFECE4";
+    ctx.fillRect(0, 0, 970, 600);
+
+    ctx.fillStyle = "#181A1F";
+    ctx.font = "700 32px Georgia, serif";
+    ctx.textAlign = "center";
+    ctx.fillText("Inside the 84-Page Print Interior", 485, 68);
+
+    // Two open book pages
+    function drawPage(x, title, lines) {
+      ctx.fillStyle = "#FFFFFF";
+      ctx.shadowColor = "rgba(0,0,0,0.12)";
+      ctx.shadowBlur = 18;
+      ctx.fillRect(x, 102, 370, 452);
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = "#D8D2C5";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(x, 102, 370, 452);
+
+      ctx.fillStyle = "#9A7225";
+      ctx.font = "700 14px sans-serif";
+      ctx.textAlign = "left";
+      ctx.fillText(title, x + 28, 146);
+
+      ctx.fillStyle = "#1F2329";
+      ctx.font = "700 24px Georgia, serif";
+      ctx.fillText(lines[0], x + 28, 184);
+
+      ctx.fillStyle = "#4B525E";
+      ctx.font = "400 16px sans-serif";
+      for (let i = 1; i < lines.length; i++) {
+        ctx.fillText(lines[i], x + 28, 224 + (i - 1) * 32);
+      }
+
+      // Simple transit table block
+      ctx.fillStyle = "#F5F2EB";
+      ctx.fillRect(x + 28, 368, 314, 148);
+      ctx.strokeStyle = "#DFD9CC";
+      ctx.strokeRect(x + 28, 368, 314, 148);
+      ctx.fillStyle = "#181A1F";
+      ctx.font = "700 15px monospace";
+      ctx.fillText("08:30  Salerno -> Amalfi  35m", x + 44, 412);
+      ctx.fillText("10:15  Amalfi  -> Positano 25m", x + 44, 448);
+      ctx.fillText("16:40  Capri   -> Sorrento 20m", x + 44, 484);
+    }
+
+    drawPage(96, "CHAPTER 02 · TRANSIT MATRIX", ["Coastal Ferry Windows", "Exact pier departure windows,", "walking transfers, and off-peak", "booking cues for shoulder season."]);
+    drawPage(504, "CHAPTER 04 · WALKING ROUTES", ["Ravello to Minori Steps", "Elevation profile, shade timing,", "and quiet lemon-grove stops", "verified on foot in autumn."]);
+
+    return canvasToBlobModule(
+      c,
+      "02-inside-spread-970x600.jpg",
+      "std_970_600",
+      "Two open book interior pages showing ferry schedules and Amalfi walking route notes"
+    );
+  }
+
+  function drawDemoStrip() {
+    const c = document.createElement("canvas");
+    c.width = 970; c.height = 300;
+    const ctx = c.getContext("2d");
+
+    ctx.fillStyle = "#19232C";
+    ctx.fillRect(0, 0, 970, 300);
+    ctx.strokeStyle = "#C8A253";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(20, 20, 930, 260);
+
+    ctx.fillStyle = "#C8A253";
+    ctx.font = "700 18px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("BUILT FOR CARRY-ON PACKING · 6×9 INCH PRINT FORMAT", 485, 96);
+
+    ctx.fillStyle = "#FFFFFF";
+    ctx.font = "700 40px Georgia, serif";
+    ctx.fillText("Zero Fluff. Verified Routes & Timetables.", 485, 164);
+
+    ctx.fillStyle = "#9AA4B2";
+    ctx.font = "400 22px sans-serif";
+    ctx.fillText("Available in Paperback, Hardcover, and Reflowable EPUB 3", 485, 220);
+
+    // Deliberate compliance warnings so visitors immediately see the linter catch real issues
+    return canvasToBlobModule(
+      c,
+      "03-strip-ferry-matrix-970x300.jpg",
+      "std_970_300",
+      "Official #1 bestseller Amalfi Coast travel guide with free bonus maps and timetables for 2026 travelers on Amazon"
+    );
+  }
+
+  function drawDemoCard() {
+    const c = document.createElement("canvas");
+    c.width = 300; c.height = 300;
+    const ctx = c.getContext("2d");
+
+    ctx.fillStyle = "#F5F2EB";
+    ctx.fillRect(0, 0, 300, 300);
+    ctx.strokeStyle = "#C8A253";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(14, 14, 272, 272);
+
+    ctx.fillStyle = "#9A7225";
+    ctx.font = "700 15px sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("PRINT QUALITY", 150, 88);
+
+    ctx.fillStyle = "#181A1F";
+    ctx.font = "700 32px Georgia, serif";
+    ctx.fillText("300 DPI", 150, 152);
+    ctx.fillText("Line Art", 150, 192);
+
+    ctx.fillStyle = "#555D6B";
+    ctx.font = "400 16px sans-serif";
+    ctx.fillText("Crisp maps & plates", 150, 236);
+
+    return canvasToBlobModule(
+      c,
+      "04-feature-card-300x300.jpg",
+      "std_300_300",
+      "Square feature card highlighting crisp 300 DPI line art maps and illustrations"
+    );
+  }
+
+  let demoGen = 0;
+  function loadDemoStack() {
+    const gen = ++demoGen;
+    clearModules();
+    state.preset = "standard";
+    el.presetStandard.classList.add("active");
+    el.presetPremium.classList.remove("active");
+    Promise.all([drawDemoHero(), drawDemoSpread(), drawDemoStrip(), drawDemoCard()]).then(function (mods) {
+      if (gen !== demoGen) {
+        mods.forEach(function (m) { URL.revokeObjectURL(m.url); });
+        return;
+      }
+      state.modules = mods;
+      renderAll();
+      showToast("Loaded 4-module demo stack (notice the alt-text alert on Module 3).");
+    });
+  }
+
+  // Copy Upload Sheet (with file:// fallback)
+  let copiedTimer = null;
+  function flashCopied() {
+    const btn = el.btnCopySheet;
+    const prev = btn.textContent;
+    btn.textContent = "Copied ✓";
+    btn.classList.add("btn-primary");
+    clearTimeout(copiedTimer);
+    copiedTimer = setTimeout(function () {
+      btn.textContent = prev;
+      btn.classList.remove("btn-primary");
+    }, 1600);
+  }
+
+  function copyUploadSheet() {
+    if (!state.modules.length) return;
+    const audits = computeAudits();
+    const lines = [
+      "AMAZON A+ CONTENT UPLOAD MANIFEST (" + (state.preset === "premium" ? "Premium A+ 1464px" : "Standard A+ 970px") + ")",
+      "Generated locally by Amazon A+ Mobile Simulator",
+      "------------------------------------------------------------"
+    ];
+    state.modules.forEach(function (m, i) {
+      const a = audits[i];
+      lines.push("Module " + (i + 1) + ": " + m.name);
+      lines.push("  Slot:     " + a.slot.label);
+      lines.push("  Specs:    " + m.w + "x" + m.h + " px | " + (m.bytes / 1024).toFixed(0) + " KB | " + (m.isCmyk ? "CMYK (FIX TO RGB)" : "RGB"));
+      lines.push("  Status:   " + a.status.toUpperCase());
+      lines.push("  Alt-Text: " + (m.altText.trim() || "[EMPTY]") + " (" + a.altLen + "/100 chars)");
+      if (a.issues.length) {
+        a.issues.forEach(function (iss) {
+          lines.push("  ! " + iss.level.toUpperCase() + ": " + iss.msg);
+        });
+      }
+      lines.push("");
+    });
+    const text = lines.join("\n");
+
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () {
+        flashCopied();
+        showToast("Upload sheet copied to clipboard.");
+      }).catch(function () {
+        fallbackCopy(text);
+      });
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function fallbackCopy(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand("copy");
+      flashCopied();
+      showToast("Upload sheet copied to clipboard.");
+    } catch (_) {
+      showToast("Copy blocked by browser.");
+    }
+    document.body.removeChild(ta);
+  }
+
+  // Export 2x Retina Mobile Proof PNG
+  function exportMobileProof() {
+    if (!state.modules.length) return;
+    const width = 750; // 2x of 375px
+    const pad = 28;
+    const contentW = width - pad * 2;
+    const gap = 20;
+    const headerH = 110;
+    const footerH = 56;
+
+    const loaded = state.modules.map(function (m) {
+      return new Promise(function (resolve) {
+        const img = new Image();
+        img.onload = function () { resolve({ mod: m, img: img }); };
+        img.onerror = function () { resolve({ mod: m, img: null }); };
+        img.src = m.url;
+      });
+    });
+
+    Promise.all(loaded).then(function (items) {
+      let totalH = headerH + footerH;
+      const drawHeights = items.map(function (it) {
+        if (!it.img || !it.img.naturalWidth) return 120;
+        const h = Math.round(contentW * (it.img.naturalHeight / it.img.naturalWidth));
+        totalH += h + gap;
+        return h;
+      });
+
+      const c = document.createElement("canvas");
+      c.width = width;
+      c.height = totalH;
+      const ctx = c.getContext("2d");
+
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillRect(0, 0, width, totalH);
+
+      // Amazon-style dark top bar
+      ctx.fillStyle = "#131921";
+      ctx.fillRect(0, 0, width, 64);
+      ctx.fillStyle = "#FFFFFF";
+      ctx.font = "700 22px sans-serif";
+      ctx.fillText("Amazon Mobile A+ Proof (375px @2x)", pad, 40);
+
+      ctx.fillStyle = "#0F1111";
+      ctx.font = "700 26px sans-serif";
+      ctx.fillText(state.preset === "premium" ? "From the brand" : "From the Publisher", pad, 100);
+
+      let y = headerH + 10;
+      items.forEach(function (it, idx) {
+        const h = drawHeights[idx];
+        if (it.img) {
+          ctx.drawImage(it.img, pad, y, contentW, h);
+        }
+        y += h + gap;
+      });
+
+      ctx.fillStyle = "#565959";
+      ctx.font = "400 18px monospace";
+      ctx.fillText("Verified locally · velvetjourneys.github.io/amazon-aplus-simulator", pad, totalH - 20);
+
+      const link = document.createElement("a");
+      link.download = "amazon-aplus-mobile-proof.png";
+      link.href = c.toDataURL("image/png");
+      link.click();
+      showToast("Downloaded amazon-aplus-mobile-proof.png");
+    });
+  }
+
+  // Event Wiring
+  el.dropzone.addEventListener("click", function () { el.fileInput.click(); });
+  el.dropzone.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); el.fileInput.click(); }
+  });
+  el.fileInput.addEventListener("change", function () {
+    handleFiles(el.fileInput.files);
+    el.fileInput.value = "";
+  });
+  el.dropzone.addEventListener("dragover", function (e) {
+    e.preventDefault();
+    el.dropzone.classList.add("dragover");
+  });
+  el.dropzone.addEventListener("dragleave", function () {
+    el.dropzone.classList.remove("dragover");
+  });
+  el.dropzone.addEventListener("drop", function (e) {
+    e.preventDefault();
+    el.dropzone.classList.remove("dragover");
+    handleFiles(e.dataTransfer.files);
+  });
+
+  el.presetStandard.addEventListener("click", function () {
+    state.preset = "standard";
+    el.presetStandard.classList.add("active");
+    el.presetPremium.classList.remove("active");
+    el.dropzoneSpecs.textContent = "Auto-detects 970×600 · 970×300 · 300×300 · 600×180 · 300×400 · 150×300";
+    state.modules.forEach(function (m) { m.slotId = detectBestSlot(m.w, m.h); });
+    renderAll();
+  });
+
+  el.presetPremium.addEventListener("click", function () {
+    state.preset = "premium";
+    el.presetPremium.classList.add("active");
+    el.presetStandard.classList.remove("active");
+    el.dropzoneSpecs.textContent = "Auto-detects 1464×600 Desktop · 600×450 Mobile Hero · 300×300";
+    state.modules.forEach(function (m) { m.slotId = detectBestSlot(m.w, m.h); });
+    renderAll();
+  });
+
+  function setView(v) {
+    state.view = v;
+    [el.viewMobile, el.viewDesktop, el.viewBoth].forEach(function (b) {
+      b.classList.remove("active");
+      b.setAttribute("aria-selected", "false");
+    });
+    const activeBtn = v === "mobile" ? el.viewMobile : (v === "desktop" ? el.viewDesktop : el.viewBoth);
+    activeBtn.classList.add("active");
+    activeBtn.setAttribute("aria-selected", "true");
+    renderStage();
+  }
+  el.viewMobile.addEventListener("click", function () { setView("mobile"); });
+  el.viewDesktop.addEventListener("click", function () { setView("desktop"); });
+  el.viewBoth.addEventListener("click", function () { setView("both"); });
+
+  el.chkReadability.addEventListener("change", function () {
+    state.showReadability = el.chkReadability.checked;
+    renderStage();
+  });
+  el.chkGlance.addEventListener("change", function () {
+    state.glanceBlur = el.chkGlance.checked;
+    renderStage();
+  });
+
+  el.btnDemo.addEventListener("click", loadDemoStack);
+  if (el.btnDemoEmpty) el.btnDemoEmpty.addEventListener("click", loadDemoStack);
+  el.btnCopySheet.addEventListener("click", copyUploadSheet);
+  el.btnExportPng.addEventListener("click", exportMobileProof);
+  el.btnClear.addEventListener("click", clearModules);
+  el.btnTheme.addEventListener("click", function () {
+    const cur = document.documentElement.getAttribute("data-theme");
+    applyTheme(cur === "dark" ? "light" : "dark");
+  });
+
+  // Keyboard shortcuts (ignored while typing in fields)
+  document.addEventListener("keydown", function (e) {
+    const t = e.target;
+    if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === "1") { setView("mobile"); }
+    else if (e.key === "2") { setView("desktop"); }
+    else if (e.key === "3") { setView("both"); }
+    else if (e.key === "b" || e.key === "B") {
+      el.chkGlance.checked = !el.chkGlance.checked;
+      state.glanceBlur = el.chkGlance.checked;
+      renderStage();
+    }
+    else if (e.key === "t" || e.key === "T") { el.btnTheme.click(); }
+  });
+
+  window.addEventListener("beforeunload", clearModules);
+
+  // Auto-load demo via ?demo=aplus or ?demo=1
+  const qs = window.location.search || "";
+  if (/[?&]demo=(aplus|1)\b/i.test(qs)) {
+    loadDemoStack();
+  } else {
+    renderAll();
+  }
+})();
+</script>
+</body>
+</html>
